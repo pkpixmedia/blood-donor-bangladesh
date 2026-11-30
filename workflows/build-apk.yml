@@ -1,9 +1,11 @@
+
 name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -11,31 +13,36 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Flutter
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          cache: true
 
-      - name: Generate Android platform files
-        run: |
-          flutter create --platforms=android --org com.legacyit --project-name blooddonorbangladesh --overwrite android_scaffold
-          cp -R android_scaffold/android ./android
-          rm -rf android_scaffold
+      - name: Check Flutter
+        run: flutter --version
 
-      - name: Get dependencies
+      - name: Generate Android platform
+        run: flutter create --platforms=android --org com.legacyit .
+
+      - name: Install dependencies
         run: flutter pub get
 
       - name: Build APK
         run: flutter build apk --release
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Blood-Donor-Bangladesh-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
